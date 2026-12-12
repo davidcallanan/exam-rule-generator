@@ -1,4 +1,4 @@
-import { ExamRuleForm } from "@/components/exam-rule-form";
+import { ExamBuilder } from "@/components/exam-builder";
 
 export default function Home() {
   return (
@@ -12,7 +12,7 @@ export default function Home() {
           own, and generate a printable PDF for candidates.
         </p>
       </header>
-      <ExamRuleForm />
+      <ExamBuilder />
     </main>
   );
 }

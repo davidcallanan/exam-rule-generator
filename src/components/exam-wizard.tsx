@@ -1,0 +1,210 @@
+"use client";
+
+import { useState } from "react";
+import {
+  NOT_INCLUDED,
+  RULE_SECTIONS,
+  type RuleCategory,
+  type RuleSection,
+} from "@/config/exam-rules";
+import { CustomRulesEditor } from "./custom-rules-editor";
+import { DETAIL_FIELDS, DetailInput, type DetailField } from "./exam-details-fields";
+import { linkButtonClass, primaryButtonClass, secondaryButtonClass } from "./ui";
+import type { ExamBuilder } from "./use-exam-builder";
+
+type Step =
+  | { kind: "detail"; field: DetailField }
+  | { kind: "rule"; section: RuleSection; category: RuleCategory }
+  | { kind: "custom" };
+
+// One question per screen: each exam detail, each rule dropdown in the
+// config, then custom rules.
+const STEPS: Step[] = [
+  ...DETAIL_FIELDS.map((field) => ({ kind: "detail" as const, field })),
+  ...RULE_SECTIONS.flatMap((section) =>
+    section.categories.map((category) => ({ kind: "rule" as const, section, category })),
+  ),
+  { kind: "custom" },
+];
+
+function OptionCard({
+  label,
+  text,
+  selected,
+  muted,
+  onClick,
+}: {
+  label: string;
+  text: string;
+  selected: boolean;
+  muted?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      autoFocus={selected}
+      onClick={onClick}
+      className={`flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+        selected
+          ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900"
+          : "border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50"
+      }`}
+    >
+      <span
+        aria-hidden
+        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+          selected ? "border-slate-900" : "border-slate-300"
+        }`}
+      >
+        {selected ? <span className="h-2 w-2 rounded-full bg-slate-900" /> : null}
+      </span>
+      <span>
+        <span className={`block text-sm font-semibold ${muted ? "text-slate-600" : "text-slate-900"}`}>
+          {label}
+        </span>
+        <span className="mt-0.5 block text-sm text-slate-500">{text}</span>
+      </span>
+    </button>
+  );
+}
+
+/** Walks through the exam details, then each rule one at a time, then custom rules. */
+export function ExamWizard({
+  builder,
+  onFinish,
+  onSkip,
+}: {
+  builder: ExamBuilder;
+  onFinish: () => void;
+  onSkip: () => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const step = STEPS[index];
+  const isLast = index === STEPS.length - 1;
+  const { details, selections, updateSelection } = builder;
+
+  function next() {
+    if (isLast) onFinish();
+    else setIndex((i) => i + 1);
+  }
+
+  function back() {
+    setIndex((i) => Math.max(0, i - 1));
+  }
+
+  function choose(categoryId: string, optionId: string) {
+    updateSelection(categoryId, optionId);
+    next();
+  }
+
+  const progress = Math.round(((index + 1) / STEPS.length) * 100);
+
+  return (
+    <div className="mx-auto w-full max-w-2xl">
+      <div className="mb-4 flex items-center justify-between gap-4 text-sm text-slate-500">
+        <span>
+          Step {index + 1} of {STEPS.length}
+        </span>
+        <button type="button" className={linkButtonClass} onClick={onSkip}>
+          Skip to the full list
+        </button>
+      </div>
+      <div
+        className="mb-6 h-1.5 overflow-hidden rounded-full bg-slate-200"
+        role="progressbar"
+        aria-valuenow={progress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div className="h-full rounded-full bg-slate-900 transition-all" style={{ width: `${progress}%` }} />
+      </div>
+
+      <form
+        // Re-mount on each step so autoFocus moves to the new step's input.
+        key={index}
+        onSubmit={(e) => {
+          e.preventDefault();
+          next();
+        }}
+        className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      >
+        {step.kind === "detail" ? (
+          <>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Exam details</p>
+            <h2 className="mt-1 text-xl font-semibold text-slate-900">
+              <label htmlFor={`detail-${step.field.key}`}>{step.field.question}</label>
+            </h2>
+            <p className="mb-6 mt-1 text-sm text-slate-500">
+              Optional. Leave it blank to skip.
+            </p>
+            <DetailInput
+              field={step.field}
+              builder={builder}
+              id={`detail-${step.field.key}`}
+              autoFocus
+            />
+          </>
+        ) : null}
+
+        {step.kind === "rule" ? (
+          <>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {step.section.title}
+            </p>
+            <h2 className="mt-1 text-xl font-semibold text-slate-900">{step.category.label}</h2>
+            <p className="mb-6 mt-1 text-sm text-slate-500">
+              {step.category.hint ?? "Choose one. You can change it later."}
+            </p>
+            <div role="radiogroup" aria-label={step.category.label} className="flex flex-col gap-2">
+              {step.category.options.map((option) => (
+                <OptionCard
+                  key={option.id}
+                  label={option.label}
+                  text={option.text}
+                  selected={selections[step.category.id] === option.id}
+                  onClick={() => choose(step.category.id, option.id)}
+                />
+              ))}
+              <OptionCard
+                label="Leave this out"
+                text="Don't include a rule about this in the PDF."
+                muted
+                selected={(selections[step.category.id] ?? NOT_INCLUDED) === NOT_INCLUDED}
+                onClick={() => choose(step.category.id, NOT_INCLUDED)}
+              />
+            </div>
+          </>
+        ) : null}
+
+        {step.kind === "custom" ? (
+          <>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Last step</p>
+            <h2 className="mt-1 text-xl font-semibold text-slate-900">Any rules of your own?</h2>
+            <p className="mb-6 mt-1 text-sm text-slate-500">
+              These are listed under “Additional rules” in the PDF. You can skip this.
+            </p>
+            <CustomRulesEditor builder={builder} />
+          </>
+        ) : null}
+
+        <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-100 pt-6">
+          <button type="button" onClick={back} disabled={index === 0} className={secondaryButtonClass}>
+            Back
+          </button>
+          <button type="submit" className={primaryButtonClass}>
+            {isLast
+              ? "Finish and generate PDF"
+              : step.kind === "rule"
+                ? "Keep and continue"
+                : step.kind === "detail" && !details[step.field.key]
+                  ? "Skip"
+                  : "Continue"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

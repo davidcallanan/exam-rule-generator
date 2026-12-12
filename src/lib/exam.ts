@@ -84,10 +84,6 @@ export function resolveExamRequest(body: unknown): ResolvedExam {
     ]),
   ) as ExamDetails;
 
-  if (!resolvedDetails.title) {
-    throw new ValidationError("Exam title is required.");
-  }
-
   const rawSelections = (selections ?? {}) as Record<string, unknown>;
   const knownCategories = new Set(
     RULE_SECTIONS.flatMap((s) => s.categories.map((c) => c.id)),
@@ -125,10 +121,6 @@ export function resolveExamRequest(body: unknown): ResolvedExam {
     throw new ValidationError(
       `At most ${MAX_CUSTOM_RULES} custom rules are allowed.`,
     );
-  }
-
-  if (sections.length === 0 && resolvedCustom.length === 0) {
-    throw new ValidationError("Pick or write at least one rule.");
   }
 
   return { details: resolvedDetails, sections, customRules: resolvedCustom };

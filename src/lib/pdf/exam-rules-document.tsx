@@ -186,6 +186,7 @@ function RuleItem({ number, text }: { number: number; text: string }) {
 
 export function ExamRulesDocument({ exam }: { exam: ResolvedExam }) {
   const { details } = exam;
+  const title = details.title || "Exam rules";
   const info = INFO_FIELDS.filter(({ key }) => details[key]).map(
     ({ key, label }) => ({
       label,
@@ -200,13 +201,13 @@ export function ExamRulesDocument({ exam }: { exam: ResolvedExam }) {
   let counter = 1;
 
   return (
-    <Document title={`${details.title} – Exam rules`} creator="Exam Rule Generator">
+    <Document title={details.title ? `${details.title} – Exam rules` : title} creator="Exam Rule Generator">
       <Page size="A4" style={styles.page}>
         {details.institution ? (
           <Text style={styles.institution}>{details.institution}</Text>
         ) : null}
         <View style={styles.titleRow}>
-          <Text style={styles.title}>{details.title}</Text>
+          <Text style={styles.title}>{title}</Text>
           {details.courseCode ? (
             <Text style={styles.courseCode}>{details.courseCode}</Text>
           ) : null}
@@ -249,7 +250,7 @@ export function ExamRulesDocument({ exam }: { exam: ResolvedExam }) {
 
         <View style={styles.footer} fixed>
           <Text>
-            {details.title}
+            {title}
             {details.courseCode ? ` · ${details.courseCode}` : ""}
           </Text>
           <Text
