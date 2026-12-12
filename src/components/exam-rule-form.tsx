@@ -161,8 +161,8 @@ export function ExamRuleForm() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <form onSubmit={generate} className="flex flex-col gap-6">
         <Card title="Exam details" description="Shown at the top of the PDF. Only the title is required.">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Exam title" required className="sm:col-span-2">
+          <div className="flex flex-col gap-4">
+            <Field label="Exam title" required>
               {(id) => (
                 <input
                   id={id}
@@ -245,7 +245,7 @@ export function ExamRuleForm() {
                 />
               )}
             </Field>
-            <Field label="Examiner" className="sm:col-span-2">
+            <Field label="Examiner">
               {(id) => (
                 <input
                   id={id}
@@ -257,7 +257,7 @@ export function ExamRuleForm() {
                 />
               )}
             </Field>
-            <Field label="Description or instructions" className="sm:col-span-2">
+            <Field label="Description or instructions">
               {(id) => (
                 <textarea
                   id={id}
@@ -293,7 +293,7 @@ export function ExamRuleForm() {
                 <legend className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {section.title}
                 </legend>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-4">
                   {section.categories.map((category) => {
                     const chosen = category.options.find((o) => o.id === selections[category.id]);
                     return (
