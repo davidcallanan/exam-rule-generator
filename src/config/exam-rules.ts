@@ -162,40 +162,6 @@ export const RULE_SECTIONS: RuleSection[] = [
           },
         ],
       },
-      {
-        id: "writing",
-        label: "Writing materials",
-        defaultOptionId: "pen-only",
-        options: [
-          {
-            id: "pen-only",
-            label: "Blue or black pen only",
-            text: "Answers must be written in blue or black pen. Pencil may be used for diagrams only.",
-          },
-          {
-            id: "pen-or-pencil",
-            label: "Pen or pencil",
-            text: "Answers may be written in pen or pencil.",
-          },
-        ],
-      },
-      {
-        id: "pencil-case",
-        label: "Pencil cases",
-        defaultOptionId: "clear-only",
-        options: [
-          {
-            id: "clear-only",
-            label: "Clear cases only",
-            text: "Writing materials must be kept in a clear, see-through pencil case.",
-          },
-          {
-            id: "not-allowed",
-            label: "Not allowed",
-            text: "Pencil cases are not permitted on desks. Place writing materials directly on your desk.",
-          },
-        ],
-      },
     ],
   },
   {
@@ -205,17 +171,13 @@ export const RULE_SECTIONS: RuleSection[] = [
       {
         id: "phones",
         label: "Mobile phones",
-        defaultOptionId: "off-in-bag",
+        defaultOptionId: "silent-away",
+        allowCustom: true,
         options: [
           {
-            id: "off-in-bag",
-            label: "Switched off, in bag",
-            text: "Mobile phones must be switched off (not on silent) and stored in your bag at the front of the room.",
-          },
-          {
-            id: "handed-in",
-            label: "Handed to invigilator",
-            text: "Mobile phones must be switched off and handed to an invigilator before the exam begins.",
+            id: "silent-away",
+            label: "On silent, away from desk",
+            text: "Mobile phones must be on silent and stored away from your desk.",
           },
           {
             id: "not-permitted",
