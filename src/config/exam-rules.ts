@@ -335,13 +335,8 @@ export const RULE_SECTIONS: RuleSection[] = [
         options: [
           {
             id: "standard",
-            label: "Standard warning",
-            text: "Any attempt to cheat, including possessing unauthorised material, will be reported and may result in a mark of zero.",
-          },
-          {
-            id: "strict",
-            label: "Strict warning",
-            text: "Any breach of these rules will be treated as academic misconduct and may lead to disciplinary action, including expulsion.",
+            label: "Treated seriously",
+            text: "Any academic misconduct will be treated very seriously according to university procedures. This includes, but is not limited to, sharing answers, possessing unauthorized material, communicating with others, and using artificial intelligence, unless otherwise noted.",
           },
         ],
       },
