@@ -188,18 +188,18 @@ export const RULE_SECTIONS: RuleSection[] = [
       },
       {
         id: "smart-devices",
-        label: "Smartwatches and earbuds",
+        label: "Smart devices",
         defaultOptionId: "removed",
         options: [
           {
             id: "removed",
             label: "Must be removed",
-            text: "Smartwatches, fitness trackers and earbuds must be removed and stored with your belongings.",
+            text: "Smart devices (such as smartwatches, fitness trackers, earbuds, headphones and smart glasses) must be removed and stored with your belongings.",
           },
           {
             id: "not-permitted",
             label: "Not permitted in venue",
-            text: "Smartwatches, fitness trackers and earbuds are not permitted in the exam venue.",
+            text: "Smart devices (such as smartwatches, fitness trackers, earbuds, headphones and smart glasses) are not permitted in the exam venue.",
           },
         ],
       },
