@@ -38,13 +38,11 @@ const STEPS: Step[] = [
 
 function OptionCard({
   label,
-  text,
   selected,
   muted,
   onClick,
 }: {
   label: string;
-  text?: string;
   selected: boolean;
   muted?: boolean;
   onClick: () => void;
@@ -70,14 +68,8 @@ function OptionCard({
       >
         {selected ? <span className="h-2 w-2 rounded-full bg-slate-900" /> : null}
       </span>
-      <span>
-        <span className={`block text-sm font-semibold ${muted ? "text-slate-600" : "text-slate-900"}`}>
-          {label}
-        </span>
-        {/* Skip the sentence when it only repeats the label. */}
-        {text && text.replace(/\.$/, "") !== label ? (
-          <span className="mt-0.5 block text-sm text-slate-500">{text}</span>
-        ) : null}
+      <span className={`text-sm font-semibold ${muted ? "text-slate-600" : "text-slate-900"}`}>
+        {label}
       </span>
     </button>
   );
@@ -122,7 +114,6 @@ function ChoiceDetailStep({
       {field.allowCustom ? (
         <OptionCard
           label="Write your own"
-          text="Type exactly what the PDF should say."
           selected={choice === DETAIL_CUSTOM}
           onClick={() => pick(DETAIL_CUSTOM, false)}
         />
@@ -132,7 +123,6 @@ function ChoiceDetailStep({
       ) : null}
       <OptionCard
         label="Leave this out"
-        text={`Don't show the ${field.label.toLowerCase()} in the PDF.`}
         muted
         selected={choice === DETAIL_OMIT}
         onClick={() => pick(DETAIL_OMIT, true)}
@@ -190,7 +180,7 @@ export function ExamWizard({
           Step {index + 1} of {STEPS.length}
         </span>
         <button type="button" className={linkButtonClass} onClick={onSkip}>
-          Skip to the full list
+          Full list
         </button>
       </div>
       <div
@@ -214,23 +204,13 @@ export function ExamWizard({
       >
         {step.kind === "detail" ? (
           <>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Exam details</p>
-            <h2 className="mt-1 text-xl font-semibold text-slate-900">
+            <h2 className="mb-6 text-xl font-semibold text-slate-900">
               {step.field.choices ? (
                 step.field.question
               ) : (
                 <label htmlFor={`detail-${step.field.key}`}>{step.field.question}</label>
               )}
             </h2>
-            {step.field.choices || step.field.type === "date" ? (
-              <p className="mb-6 mt-1 text-sm text-slate-500">
-                {step.field.choices
-                  ? "Choose one. You can change it later."
-                  : "Pick a date, or use today's."}
-              </p>
-            ) : (
-              <div className="mb-6" />
-            )}
             {step.field.choices ? (
               <ChoiceDetailStep field={step.field} builder={builder} onPicked={next} />
             ) : (
@@ -246,19 +226,12 @@ export function ExamWizard({
 
         {step.kind === "rule" ? (
           <>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {step.section.title}
-            </p>
-            <h2 className="mt-1 text-xl font-semibold text-slate-900">{step.category.label}</h2>
-            <p className="mb-6 mt-1 text-sm text-slate-500">
-              {step.category.hint ?? "Choose one. You can change it later."}
-            </p>
+            <h2 className="mb-6 text-xl font-semibold text-slate-900">{step.category.label}</h2>
             <div role="radiogroup" aria-label={step.category.label} className="flex flex-col gap-2">
               {step.category.options.map((option) => (
                 <OptionCard
                   key={option.id}
                   label={option.label}
-                  text={option.text}
                   selected={selections[step.category.id] === option.id}
                   onClick={() => choose(step.category.id, option.id)}
                 />
@@ -267,7 +240,6 @@ export function ExamWizard({
                 <>
                   <OptionCard
                     label="Write your own"
-                    text="Type the rule exactly as it should appear in the PDF."
                     selected={selections[step.category.id] === CUSTOM_OPTION}
                     onClick={() => updateSelection(step.category.id, CUSTOM_OPTION)}
                   />
@@ -287,7 +259,6 @@ export function ExamWizard({
               ) : null}
               <OptionCard
                 label="Leave this out"
-                text="Don't include a rule about this in the PDF."
                 muted
                 selected={(selections[step.category.id] ?? NOT_INCLUDED) === NOT_INCLUDED}
                 onClick={() => choose(step.category.id, NOT_INCLUDED)}
@@ -298,11 +269,7 @@ export function ExamWizard({
 
         {step.kind === "custom" ? (
           <>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Last step</p>
-            <h2 className="mt-1 text-xl font-semibold text-slate-900">Any rules of your own?</h2>
-            <p className="mb-6 mt-1 text-sm text-slate-500">
-              These are listed under “Additional rules” in the PDF. You can skip this.
-            </p>
+            <h2 className="mb-6 text-xl font-semibold text-slate-900">Any rules of your own?</h2>
             <CustomRulesEditor builder={builder} />
           </>
         ) : null}
@@ -313,9 +280,9 @@ export function ExamWizard({
           </button>
           <button type="submit" className={primaryButtonClass}>
             {isLast
-              ? "Finish and generate PDF"
+              ? "Finish"
               : step.kind === "rule"
-                ? "Keep and continue"
+                ? "Continue"
                 : offerToday
                   ? "Set to today's date"
                   : step.kind === "detail" && !step.field.choices && !details[step.field.key]

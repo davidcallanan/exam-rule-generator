@@ -20,7 +20,6 @@ export function ExamRuleForm({
     customOptionTexts,
     updateCustomOptionText,
     setAllRules,
-    ruleCount,
     generate,
     pdf,
   } = builder;
@@ -34,20 +33,16 @@ export function ExamRuleForm({
         }}
         className="flex flex-col gap-6"
       >
-        <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-          <span>Review and change any answer below, then generate the PDF again.</span>
-          <button type="button" className={`${linkButtonClass} shrink-0`} onClick={onOpenWizard}>
-            Step-by-step view
-          </button>
-        </div>
+        <button type="button" className={`${linkButtonClass} self-end`} onClick={onOpenWizard}>
+          Step-by-step view
+        </button>
 
-        <Card title="Exam details" description="Shown at the top of the PDF. All optional.">
+        <Card title="Exam details">
           <ExamDetailsFields builder={builder} />
         </Card>
 
         <Card
           title="Rules"
-          description="Choose an option for each rule, or leave it out of the PDF."
           action={
             <div className="flex shrink-0 gap-3">
               <button type="button" className={linkButtonClass} onClick={() => setAllRules("defaults")}>
@@ -68,7 +63,6 @@ export function ExamRuleForm({
                 <div className="flex flex-col gap-4">
                   {section.categories.map((category) => {
                     const value = selections[category.id] ?? NOT_INCLUDED;
-                    const chosen = category.options.find((o) => o.id === value);
                     const isCustom = value === CUSTOM_OPTION;
                     return (
                       <Field key={category.id} label={category.label}>
@@ -104,11 +98,7 @@ export function ExamRuleForm({
                                 value={customOptionTexts[category.id] ?? ""}
                                 onChange={(e) => updateCustomOptionText(category.id, e.target.value)}
                               />
-                            ) : (
-                              <p className="mt-1 text-xs leading-snug text-slate-500">
-                                {chosen ? chosen.text : category.hint ?? "Left out of the PDF."}
-                              </p>
-                            )}
+                            ) : null}
                           </>
                         )}
                       </Field>
@@ -120,10 +110,7 @@ export function ExamRuleForm({
           </div>
         </Card>
 
-        <Card
-          title="Custom rules"
-          description="Rules of your own, listed under “Additional rules” in the PDF."
-        >
+        <Card title="Custom rules">
           <CustomRulesEditor builder={builder} />
         </Card>
 
@@ -131,9 +118,6 @@ export function ExamRuleForm({
           <button type="submit" disabled={pdf.loading} className={primaryButtonClass}>
             {pdf.loading ? "Generating…" : "Generate PDF"}
           </button>
-          <span className="text-sm text-slate-500">
-            {ruleCount} rule{ruleCount === 1 ? "" : "s"} selected
-          </span>
           {pdf.error ? (
             <p role="alert" className="w-full text-sm text-red-600">
               {pdf.error}
@@ -149,7 +133,7 @@ export function ExamRuleForm({
               <h2 className="text-sm font-semibold text-slate-900">Preview</h2>
               {pdf.url && pdf.stale ? (
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-                  Out of date – generate again
+                  Out of date
                 </span>
               ) : null}
             </div>
@@ -167,13 +151,7 @@ export function ExamRuleForm({
             <iframe src={pdf.url} title="Generated exam rules PDF" className="flex-1" />
           ) : (
             <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-slate-500">
-              {pdf.loading ? (
-                "Generating…"
-              ) : (
-                <span>
-                  Press <strong className="text-slate-700">Generate PDF</strong> to see it here.
-                </span>
-              )}
+              {pdf.loading ? "Generating…" : null}
             </div>
           )}
         </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DETAIL_FIELDS, DETAIL_OMIT, resolveDetailChoice } from "@/config/exam-details";
-import { CUSTOM_OPTION, NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
+import { NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
 import { EMPTY_DETAILS, type ExamDetails, type ExamPdfRequest } from "@/lib/exam";
 
 export type CustomRule = { key: number; text: string };
@@ -145,14 +145,6 @@ export function useExamBuilder() {
     }
   }
 
-  const ruleCount =
-    Object.entries(selections).filter(
-      ([id, value]) =>
-        value !== NOT_INCLUDED &&
-        (value !== CUSTOM_OPTION || Boolean(customOptionTexts[id]?.trim())),
-    ).length +
-    customRules.filter((r) => r.text.trim()).length;
-
   return {
     details,
     updateDetail,
@@ -172,7 +164,6 @@ export function useExamBuilder() {
     addCustomRule,
     updateCustomRule,
     removeCustomRule,
-    ruleCount,
     generate,
     pdf: { url: pdfUrl, fileName, error, loading, stale },
   };

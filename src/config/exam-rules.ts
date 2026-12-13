@@ -26,8 +26,6 @@ export type RuleOption = {
 export type RuleCategory = {
   id: string;
   label: string;
-  /** Short hint shown under the dropdown. */
-  hint?: string;
   defaultOptionId?: string;
   /** Offer a "Write your own" choice with a text box. */
   allowCustom?: boolean;

@@ -7,10 +7,6 @@ export default function Home() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
           Exam Rule Generator
         </h1>
-        <p className="mt-1 max-w-2xl text-slate-600">
-          Enter the exam details, pick the rules that apply, add any of your
-          own, and generate a printable PDF for candidates.
-        </p>
       </header>
       <ExamBuilder />
     </main>
