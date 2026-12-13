@@ -9,7 +9,15 @@ import {
   type RuleSection,
 } from "@/config/exam-rules";
 import { CustomRulesEditor } from "./custom-rules-editor";
-import { DETAIL_FIELDS, DetailInput, type DetailField } from "./exam-details-fields";
+import {
+  DETAIL_CUSTOM,
+  DETAIL_FIELDS,
+  DETAIL_INPUT,
+  DETAIL_OMIT,
+  presetChoice,
+  type DetailField,
+} from "@/config/exam-details";
+import { DetailCustomInput, DetailInput } from "./exam-details-fields";
 import { inputClass, linkButtonClass, primaryButtonClass, secondaryButtonClass } from "./ui";
 import type { ExamBuilder } from "./use-exam-builder";
 
@@ -36,7 +44,7 @@ function OptionCard({
   onClick,
 }: {
   label: string;
-  text: string;
+  text?: string;
   selected: boolean;
   muted?: boolean;
   onClick: () => void;
@@ -67,11 +75,69 @@ function OptionCard({
           {label}
         </span>
         {/* Skip the sentence when it only repeats the label. */}
-        {text.replace(/\.$/, "") !== label ? (
+        {text && text.replace(/\.$/, "") !== label ? (
           <span className="mt-0.5 block text-sm text-slate-500">{text}</span>
         ) : null}
       </span>
     </button>
+  );
+}
+
+/** A multiple-choice detail question, such as the start time. */
+function ChoiceDetailStep({
+  field,
+  builder,
+  onPicked,
+}: {
+  field: DetailField;
+  builder: ExamBuilder;
+  onPicked: () => void;
+}) {
+  const choice = builder.detailChoices[field.key] ?? DETAIL_OMIT;
+  // Choices that need typing stay on this step; the rest move straight on.
+  function pick(value: string, moveOn: boolean) {
+    builder.setDetailChoice(field.key, value);
+    if (moveOn) onPicked();
+  }
+  return (
+    <div role="radiogroup" aria-label={field.question} className="flex flex-col gap-2">
+      <OptionCard
+        label={field.inputLabel ?? "Enter a value"}
+        selected={choice === DETAIL_INPUT}
+        onClick={() => pick(DETAIL_INPUT, false)}
+      />
+      {choice === DETAIL_INPUT ? (
+        <div className="mb-1">
+          <DetailInput field={field} builder={builder} autoFocus />
+        </div>
+      ) : null}
+      {field.choices?.map((text, i) => (
+        <OptionCard
+          key={text}
+          label={text}
+          selected={choice === presetChoice(i)}
+          onClick={() => pick(presetChoice(i), true)}
+        />
+      ))}
+      {field.allowCustom ? (
+        <OptionCard
+          label="Write your own"
+          text="Type exactly what the PDF should say."
+          selected={choice === DETAIL_CUSTOM}
+          onClick={() => pick(DETAIL_CUSTOM, false)}
+        />
+      ) : null}
+      {choice === DETAIL_CUSTOM ? (
+        <DetailCustomInput field={field} builder={builder} autoFocus className="mb-1" />
+      ) : null}
+      <OptionCard
+        label="Leave this out"
+        text={`Don't show the ${field.label.toLowerCase()} in the PDF.`}
+        muted
+        selected={choice === DETAIL_OMIT}
+        onClick={() => pick(DETAIL_OMIT, true)}
+      />
+    </div>
   );
 }
 
@@ -150,19 +216,29 @@ export function ExamWizard({
           <>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Exam details</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-900">
-              <label htmlFor={`detail-${step.field.key}`}>{step.field.question}</label>
+              {step.field.choices ? (
+                step.field.question
+              ) : (
+                <label htmlFor={`detail-${step.field.key}`}>{step.field.question}</label>
+              )}
             </h2>
             <p className="mb-6 mt-1 text-sm text-slate-500">
-              {step.field.type === "date"
-                ? "Pick a date, or use today's."
-                : "Optional. Leave it blank to skip."}
+              {step.field.choices
+                ? "Choose one. You can change it later."
+                : step.field.type === "date"
+                  ? "Pick a date, or use today's."
+                  : "Optional. Leave it blank to skip."}
             </p>
-            <DetailInput
-              field={step.field}
-              builder={builder}
-              id={`detail-${step.field.key}`}
-              autoFocus
-            />
+            {step.field.choices ? (
+              <ChoiceDetailStep field={step.field} builder={builder} onPicked={next} />
+            ) : (
+              <DetailInput
+                field={step.field}
+                builder={builder}
+                id={`detail-${step.field.key}`}
+                autoFocus
+              />
+            )}
           </>
         ) : null}
 
@@ -240,7 +316,7 @@ export function ExamWizard({
                 ? "Keep and continue"
                 : offerToday
                   ? "Set to today's date"
-                  : step.kind === "detail" && !details[step.field.key]
+                  : step.kind === "detail" && !step.field.choices && !details[step.field.key]
                     ? "Skip"
                     : "Continue"}
           </button>

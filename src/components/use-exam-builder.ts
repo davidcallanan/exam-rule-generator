@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DETAIL_FIELDS, DETAIL_OMIT, resolveDetailChoice } from "@/config/exam-details";
 import { CUSTOM_OPTION, NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
 import { EMPTY_DETAILS, type ExamDetails, type ExamPdfRequest } from "@/lib/exam";
 
@@ -22,6 +23,10 @@ export function defaultSelections(): Record<string, string> {
  */
 export function useExamBuilder() {
   const [details, setDetails] = useState<ExamDetails>(EMPTY_DETAILS);
+  // For multiple-choice detail questions: which answer is picked, and any
+  // text the user wrote for "Write your own".
+  const [detailChoices, setDetailChoices] = useState<Record<string, string>>({});
+  const [detailCustomTexts, setDetailCustomTexts] = useState<Record<string, string>>({});
   const [selections, setSelections] = useState(defaultSelections);
   const [customOptionTexts, setCustomOptionTexts] = useState<Record<string, string>>({});
   const [customRules, setCustomRules] = useState<CustomRule[]>([]);
@@ -44,6 +49,31 @@ export function useExamBuilder() {
   function updateDetail(key: keyof ExamDetails, value: string) {
     setDetails((d) => ({ ...d, [key]: value }));
     setStale(true);
+  }
+
+  function setDetailChoice(key: keyof ExamDetails, choice: string) {
+    setDetailChoices((c) => ({ ...c, [key]: choice }));
+    setStale(true);
+  }
+
+  function updateDetailCustomText(key: keyof ExamDetails, text: string) {
+    setDetailCustomTexts((t) => ({ ...t, [key]: text }));
+    setStale(true);
+  }
+
+  /** The details as the PDF should print them, with choices resolved to text. */
+  function resolvedDetails(): ExamDetails {
+    const resolved = { ...details };
+    for (const field of DETAIL_FIELDS) {
+      if (!field.choices) continue;
+      resolved[field.key] = resolveDetailChoice(
+        field,
+        detailChoices[field.key] ?? DETAIL_OMIT,
+        details[field.key],
+        detailCustomTexts[field.key] ?? "",
+      );
+    }
+    return resolved;
   }
 
   function updateSelection(categoryId: string, optionId: string) {
@@ -87,7 +117,7 @@ export function useExamBuilder() {
     setError(null);
 
     const body: ExamPdfRequest = {
-      details,
+      details: resolvedDetails(),
       selections,
       customOptionTexts,
       customRules: customRules.map((r) => r.text),
@@ -126,6 +156,10 @@ export function useExamBuilder() {
   return {
     details,
     updateDetail,
+    detailChoices,
+    setDetailChoice,
+    detailCustomTexts,
+    updateDetailCustomText,
     selections,
     updateSelection,
     customOptionTexts,

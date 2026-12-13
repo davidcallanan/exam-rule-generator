@@ -42,15 +42,20 @@ For example, to add a "Dictionaries" question under "Permitted materials":
 },
 ```
 
+## Changing the exam detail questions
+
+The exam detail questions (title, date, start time and so on) are in [`src/config/exam-details.ts`](src/config/exam-details.ts). Give a question `choices` to make it multiple choice, as the start time is: the user can enter a value, pick a choice, write their own text (with `allowCustom`), or leave it out.
+
 ## How it fits together
 
 | File | What it does |
 | --- | --- |
 | `src/config/exam-rules.ts` | Rule sections, categories and options |
+| `src/config/exam-details.ts` | Exam detail questions, including multiple-choice ones |
 | `src/components/exam-builder.tsx` | Switches between the step-by-step view and the list view |
 | `src/components/exam-wizard.tsx` | The step-by-step view, one question per screen |
 | `src/components/exam-rule-form.tsx` | The list view with the PDF preview |
-| `src/components/exam-details-fields.tsx` | The exam detail fields and the question asked for each |
+| `src/components/exam-details-fields.tsx` | The inputs for the exam detail questions |
 | `src/components/use-exam-builder.ts` | Form state shared by both views, and the call that generates the PDF |
 | `src/app/api/exam-pdf/route.ts` | `POST /api/exam-pdf`, which returns the PDF |
 | `src/lib/exam.ts` | Request types, plus validation that turns selected ids back into rule text |

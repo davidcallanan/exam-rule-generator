@@ -1,33 +1,17 @@
 "use client";
 
-import type { ExamDetails } from "@/lib/exam";
+import {
+  DETAIL_CUSTOM,
+  DETAIL_FIELDS,
+  DETAIL_INPUT,
+  DETAIL_OMIT,
+  presetChoice,
+  type DetailField,
+} from "@/config/exam-details";
 import { Field, inputClass } from "./ui";
 import type { ExamBuilder } from "./use-exam-builder";
 
-export type DetailField = {
-  key: keyof ExamDetails;
-  label: string;
-  /** Asked as the question in the step-by-step view. */
-  question: string;
-  placeholder?: string;
-  type?: "text" | "date" | "time" | "textarea";
-};
-
-export const DETAIL_FIELDS: DetailField[] = [
-  { key: "title", label: "Exam title", question: "What is the exam called?", placeholder: "e.g. CS210 - Final MCQ" },
-  { key: "date", label: "Date", question: "What date is the exam?", type: "date" },
-  { key: "startTime", label: "Start time", question: "What time does it start?", type: "time" },
-  { key: "duration", label: "Duration", question: "How long is the exam?", placeholder: "e.g. 2 hours" },
-  {
-    key: "description",
-    label: "Description or instructions",
-    question: "Any description or instructions for candidates?",
-    type: "textarea",
-    placeholder:
-      "e.g. Answer all questions in Section A and two from Section B. Leave a blank line to start a new paragraph.",
-  },
-];
-
+/** The plain input for a detail: text, date, time or a textarea. */
 export function DetailInput({
   field,
   builder,
@@ -70,13 +54,92 @@ export function DetailInput({
   );
 }
 
+/** Text box for the "Write your own" answer on a multiple-choice detail. */
+export function DetailCustomInput({
+  field,
+  builder,
+  autoFocus,
+  className = "",
+}: {
+  field: DetailField;
+  builder: ExamBuilder;
+  autoFocus?: boolean;
+  className?: string;
+}) {
+  return (
+    <input
+      aria-label={`Your own text for ${field.label}`}
+      maxLength={200}
+      autoFocus={autoFocus}
+      className={`${inputClass} ${className}`}
+      placeholder="Type your own text"
+      value={builder.detailCustomTexts[field.key] ?? ""}
+      onChange={(e) => builder.updateDetailCustomText(field.key, e.target.value)}
+    />
+  );
+}
+
+/** Dropdown plus the matching input, for a multiple-choice detail in the list view. */
+function ChoiceDetail({
+  field,
+  builder,
+  id,
+}: {
+  field: DetailField;
+  builder: ExamBuilder;
+  id: string;
+}) {
+  const choice = builder.detailChoices[field.key] ?? DETAIL_OMIT;
+  return (
+    <>
+      <select
+        id={id}
+        className={`${inputClass} ${choice === DETAIL_OMIT ? "text-slate-400" : ""}`}
+        value={choice}
+        onChange={(e) => builder.setDetailChoice(field.key, e.target.value)}
+      >
+        <option value={DETAIL_INPUT} className="text-slate-900">
+          {field.inputLabel ?? "Enter a value"}
+        </option>
+        {field.choices?.map((text, i) => (
+          <option key={text} value={presetChoice(i)} className="text-slate-900">
+            {text}
+          </option>
+        ))}
+        {field.allowCustom ? (
+          <option value={DETAIL_CUSTOM} className="text-slate-900">
+            Write your own…
+          </option>
+        ) : null}
+        <option value={DETAIL_OMIT} className="text-slate-900">
+          Not included
+        </option>
+      </select>
+      {choice === DETAIL_INPUT ? (
+        <div className="mt-2">
+          <DetailInput field={field} builder={builder} />
+        </div>
+      ) : null}
+      {choice === DETAIL_CUSTOM ? (
+        <DetailCustomInput field={field} builder={builder} className="mt-2" />
+      ) : null}
+    </>
+  );
+}
+
 /** All detail fields on one page, for the list view. */
 export function ExamDetailsFields({ builder }: { builder: ExamBuilder }) {
   return (
     <div className="flex flex-col gap-4">
       {DETAIL_FIELDS.map((field) => (
         <Field key={field.key} label={field.label}>
-          {(id) => <DetailInput field={field} builder={builder} id={id} />}
+          {(id) =>
+            field.choices ? (
+              <ChoiceDetail field={field} builder={builder} id={id} />
+            ) : (
+              <DetailInput field={field} builder={builder} id={id} />
+            )
+          }
         </Field>
       ))}
     </div>
