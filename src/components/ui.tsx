@@ -14,6 +14,38 @@ export const secondaryButtonClass =
 export const linkButtonClass =
   "text-sm text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline";
 
+/** Small document icon marking text that is printed in the PDF word for word. */
+export function PdfIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role="img"
+      aria-label="Appears in the PDF"
+      className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
+    >
+      <title>Appears in the PDF</title>
+      <path d="M4 1.75h5.25L12.5 5v9.25H4z" />
+      <path d="M9 1.75V5.25h3.5" />
+      <path d="M6 8h4.5M6 10.5h4.5" />
+    </svg>
+  );
+}
+
+/** Text exactly as it will appear in the PDF, marked with the PDF icon. */
+export function PdfText({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <span className={`flex items-start gap-1.5 ${className}`}>
+      <PdfIcon />
+      <span>{text}</span>
+    </span>
+  );
+}
+
 export function Field({
   label,
   children,

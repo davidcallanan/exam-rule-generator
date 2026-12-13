@@ -3,7 +3,7 @@
 import { CUSTOM_OPTION, NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
 import { CustomRulesEditor } from "./custom-rules-editor";
 import { ExamDetailsFields } from "./exam-details-fields";
-import { Card, Field, inputClass, linkButtonClass, primaryButtonClass } from "./ui";
+import { Card, Field, inputClass, linkButtonClass, PdfText, primaryButtonClass } from "./ui";
 import type { ExamBuilder } from "./use-exam-builder";
 
 /** The full list view: every field on one page, next to the PDF preview. */
@@ -64,6 +64,7 @@ export function ExamRuleForm({
                   {section.categories.map((category) => {
                     const value = selections[category.id] ?? NOT_INCLUDED;
                     const isCustom = value === CUSTOM_OPTION;
+                    const chosen = category.options.find((o) => o.id === value);
                     return (
                       <Field key={category.id} label={category.label}>
                         {(id) => (
@@ -98,6 +99,9 @@ export function ExamRuleForm({
                                 value={customOptionTexts[category.id] ?? ""}
                                 onChange={(e) => updateCustomOptionText(category.id, e.target.value)}
                               />
+                            ) : null}
+                            {chosen ? (
+                              <PdfText text={chosen.text} className="mt-2 text-sm text-slate-700" />
                             ) : null}
                           </>
                         )}

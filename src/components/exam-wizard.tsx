@@ -18,7 +18,13 @@ import {
   type DetailField,
 } from "@/config/exam-details";
 import { DetailCustomInput, DetailInput } from "./exam-details-fields";
-import { inputClass, linkButtonClass, primaryButtonClass, secondaryButtonClass } from "./ui";
+import {
+  inputClass,
+  linkButtonClass,
+  PdfText,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from "./ui";
 import type { ExamBuilder } from "./use-exam-builder";
 
 type Step =
@@ -38,11 +44,14 @@ const STEPS: Step[] = [
 
 function OptionCard({
   label,
+  pdf,
   selected,
   muted,
   onClick,
 }: {
   label: string;
+  /** The label is printed in the PDF as is; mark it with the PDF icon. */
+  pdf?: boolean;
   selected: boolean;
   muted?: boolean;
   onClick: () => void;
@@ -68,9 +77,13 @@ function OptionCard({
       >
         {selected ? <span className="h-2 w-2 rounded-full bg-slate-900" /> : null}
       </span>
-      <span className={`text-sm font-semibold ${muted ? "text-slate-600" : "text-slate-900"}`}>
-        {label}
-      </span>
+      {pdf ? (
+        <PdfText text={label} className="text-sm text-slate-900" />
+      ) : (
+        <span className={`text-sm font-semibold ${muted ? "text-slate-600" : "text-slate-900"}`}>
+          {label}
+        </span>
+      )}
     </button>
   );
 }
@@ -107,6 +120,7 @@ function ChoiceDetailStep({
         <OptionCard
           key={text}
           label={text}
+          pdf
           selected={choice === presetChoice(i)}
           onClick={() => pick(presetChoice(i), true)}
         />
@@ -231,7 +245,8 @@ export function ExamWizard({
               {step.category.options.map((option) => (
                 <OptionCard
                   key={option.id}
-                  label={option.label}
+                  label={option.text}
+                  pdf
                   selected={selections[step.category.id] === option.id}
                   onClick={() => choose(step.category.id, option.id)}
                 />

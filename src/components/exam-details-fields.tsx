@@ -8,7 +8,7 @@ import {
   presetChoice,
   type DetailField,
 } from "@/config/exam-details";
-import { Field, inputClass } from "./ui";
+import { Field, inputClass, PdfText } from "./ui";
 import type { ExamBuilder } from "./use-exam-builder";
 
 /** The plain input for a detail: text, date, time or a textarea. */
@@ -122,6 +122,12 @@ function ChoiceDetail({
       ) : null}
       {choice === DETAIL_CUSTOM ? (
         <DetailCustomInput field={field} builder={builder} className="mt-2" />
+      ) : null}
+      {choice.startsWith("preset:") ? (
+        <PdfText
+          text={field.choices?.[Number(choice.slice(7))] ?? ""}
+          className="mt-2 text-sm text-slate-700"
+        />
       ) : null}
     </>
   );
