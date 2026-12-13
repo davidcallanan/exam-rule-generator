@@ -206,17 +206,23 @@ export const RULE_SECTIONS: RuleSection[] = [
       },
       {
         id: "laptops",
-        label: "Laptops",
+        label: "Laptops and tablets",
+        allowCustom: true,
         options: [
           {
             id: "not-allowed",
-            label: "Not allowed",
-            text: "Laptops and tablets are not permitted.",
+            label: "Not permitted",
+            text: "Laptops, tablets and similar devices are not permitted.",
           },
           {
-            id: "lockdown-browser",
-            label: "Allowed with lockdown browser",
-            text: "Laptops are permitted only with the approved lockdown browser running. All other applications must be closed.",
+            id: "lab-pcs",
+            label: "Not permitted, lab PCs available",
+            text: "Laptops, tablets and similar devices are not permitted, but you may use the lab PCs.",
+          },
+          {
+            id: "lab-pcs-exceptions",
+            label: "Lab PCs, laptops in exceptional circumstances",
+            text: "You may use the lab PCs. Laptops, tablets and similar devices are not permitted, bar exceptional circumstances. Consult the invigilation team if you are having issues with the lab PCs.",
           },
         ],
       },
