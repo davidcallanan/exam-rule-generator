@@ -190,6 +190,7 @@ export const RULE_SECTIONS: RuleSection[] = [
         id: "smart-devices",
         label: "Smart devices",
         defaultOptionId: "removed",
+        allowCustom: true,
         options: [
           {
             id: "removed",
