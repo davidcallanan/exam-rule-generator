@@ -10,7 +10,7 @@
  *   the dropdown; `text` is the sentence printed in the PDF.
  * - Every category automatically gets a "Leave this out" choice, so you don't
  *   need to add one.
- * - Set `allowCustom: true` to also offer a "Write your own" choice, where the
+ * - Set `allowCustom: true` to also offer a "Write your own text" choice, where the
  *   user types the rule text themselves.
  * - `defaultOptionId` is pre-selected in the form; leave it out to default to
  *   "Leave this out".
@@ -27,7 +27,7 @@ export type RuleCategory = {
   id: string;
   label: string;
   defaultOptionId?: string;
-  /** Offer a "Write your own" choice with a text box. */
+  /** Offer a "Write your own text" choice with a text box. */
   allowCustom?: boolean;
   options: RuleOption[];
 };

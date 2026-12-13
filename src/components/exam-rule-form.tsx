@@ -82,7 +82,7 @@ export function ExamRuleForm({
                               ))}
                               {category.allowCustom ? (
                                 <option value={CUSTOM_OPTION} className="text-slate-900">
-                                  Write your own…
+                                  Write your own text…
                                 </option>
                               ) : null}
                               <option value={NOT_INCLUDED} className="text-slate-900">

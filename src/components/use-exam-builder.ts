@@ -29,7 +29,7 @@ export function defaultSelections(): Record<string, string> {
 export function useExamBuilder() {
   const [details, setDetails] = useState<ExamDetails>(EMPTY_DETAILS);
   // For multiple-choice detail questions: which answer is picked, and any
-  // text the user wrote for "Write your own".
+  // text the user wrote for "Write your own text".
   // Multiple-choice details start on the "type a value" answer.
   const [detailChoices, setDetailChoices] = useState<Record<string, string>>(() =>
     Object.fromEntries(DETAIL_FIELDS.filter((f) => f.choices).map((f) => [f.key, DETAIL_INPUT])),

@@ -54,7 +54,7 @@ export function DetailInput({
   );
 }
 
-/** Text box for the "Write your own" answer on a multiple-choice detail. */
+/** Text box for the "Write your own text" answer on a multiple-choice detail. */
 export function DetailCustomInput({
   field,
   builder,
@@ -108,7 +108,7 @@ function ChoiceDetail({
         ))}
         {field.allowCustom ? (
           <option value={DETAIL_CUSTOM} className="text-slate-900">
-            Write your own…
+            Write your own text…
           </option>
         ) : null}
         <option value={DETAIL_OMIT} className="text-slate-900">

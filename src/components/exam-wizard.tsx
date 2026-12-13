@@ -127,7 +127,7 @@ function ChoiceDetailStep({
       ))}
       {field.allowCustom ? (
         <OptionCard
-          label="Write your own"
+          label="Write your own text"
           selected={choice === DETAIL_CUSTOM}
           onClick={() => pick(DETAIL_CUSTOM, false)}
         />
@@ -254,7 +254,7 @@ export function ExamWizard({
               {step.category.allowCustom ? (
                 <>
                   <OptionCard
-                    label="Write your own"
+                    label="Write your own text"
                     selected={selections[step.category.id] === CUSTOM_OPTION}
                     onClick={() => updateSelection(step.category.id, CUSTOM_OPTION)}
                   />
