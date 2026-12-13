@@ -222,13 +222,15 @@ export function ExamWizard({
                 <label htmlFor={`detail-${step.field.key}`}>{step.field.question}</label>
               )}
             </h2>
-            <p className="mb-6 mt-1 text-sm text-slate-500">
-              {step.field.choices
-                ? "Choose one. You can change it later."
-                : step.field.type === "date"
-                  ? "Pick a date, or use today's."
-                  : "Optional. Leave it blank to skip."}
-            </p>
+            {step.field.choices || step.field.type === "date" ? (
+              <p className="mb-6 mt-1 text-sm text-slate-500">
+                {step.field.choices
+                  ? "Choose one. You can change it later."
+                  : "Pick a date, or use today's."}
+              </p>
+            ) : (
+              <div className="mb-6" />
+            )}
             {step.field.choices ? (
               <ChoiceDetailStep field={step.field} builder={builder} onPicked={next} />
             ) : (
