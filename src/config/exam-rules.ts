@@ -263,7 +263,8 @@ export const RULE_SECTIONS: RuleSection[] = [
       {
         id: "leaving-early",
         label: "Leaving early",
-        defaultOptionId: "not-first-last-30",
+        defaultOptionId: "not-first-30-last-20",
+        allowCustom: true,
         options: [
           {
             id: "not-allowed",
@@ -271,14 +272,19 @@ export const RULE_SECTIONS: RuleSection[] = [
             text: "Candidates may not leave the exam venue before the exam ends.",
           },
           {
-            id: "not-first-last-30",
-            label: "Not in first or last 30 min",
-            text: "You may not leave during the first 30 minutes or the last 30 minutes of the exam.",
+            id: "not-first-30-last-20",
+            label: "Not in first 30 or final 20 min",
+            text: "You may not leave during the first 30 minutes or the final 20 minutes of the exam.",
           },
           {
-            id: "anytime",
-            label: "Any time",
-            text: "You may leave at any time after handing your answer booklet to an invigilator. Re-entry is not permitted.",
+            id: "not-first-20-last-10",
+            label: "Not in first 20 or final 10 min",
+            text: "You may not leave during the first 20 minutes or the final 10 minutes of the exam.",
+          },
+          {
+            id: "permitted",
+            label: "Permitted",
+            text: "Leaving early is permitted. This exam may have a different process for leaving early than other exams. Please check with the invigilation team if you are unsure.",
           },
         ],
       },
