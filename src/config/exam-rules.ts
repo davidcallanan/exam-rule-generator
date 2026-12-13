@@ -298,16 +298,6 @@ export const RULE_SECTIONS: RuleSection[] = [
             label: "Escorted",
             text: "Bathroom breaks are permitted only when escorted by an invigilator. Time will not be added.",
           },
-          {
-            id: "one-at-a-time",
-            label: "One at a time",
-            text: "Only one candidate may leave for the bathroom at a time. Sign out and in with an invigilator.",
-          },
-          {
-            id: "not-allowed",
-            label: "Not allowed",
-            text: "Bathroom breaks are not permitted during this exam.",
-          },
         ],
       },
       {
