@@ -6,7 +6,7 @@ import type { ExamDetails } from "@/lib/exam";
  * - `label` is the field name in the list view and the PDF.
  * - `question` is what the step-by-step view asks.
  * - Add `choices` to make a question multiple choice. The user can then
- *   enter a value (`inputLabel`), pick one of the choices, write their own
+ *   enter a specific value (`inputLabel`), pick one of the choices, write their own
  *   text (if `allowCustom`), or leave it out. The PDF prints whichever they
  *   picked.
  */
@@ -35,7 +35,7 @@ export const DETAIL_FIELDS: DetailField[] = [
     label: "Start time",
     question: "What time does it start?",
     type: "time",
-    inputLabel: "Enter a time",
+    inputLabel: "Specific time",
     choices: ["Consult the invigilation team", "Check Moodle"],
     allowCustom: true,
   },

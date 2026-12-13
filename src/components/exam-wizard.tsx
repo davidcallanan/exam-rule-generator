@@ -94,7 +94,7 @@ function ChoiceDetailStep({
   return (
     <div role="radiogroup" aria-label={field.question} className="flex flex-col gap-2">
       <OptionCard
-        label={field.inputLabel ?? "Enter a value"}
+        label={field.inputLabel ?? "Specific value"}
         selected={choice === DETAIL_INPUT}
         onClick={() => pick(DETAIL_INPUT, false)}
       />
@@ -113,7 +113,7 @@ function ChoiceDetailStep({
       ))}
       {field.allowCustom ? (
         <OptionCard
-          label="Write your own"
+          label="Custom"
           selected={choice === DETAIL_CUSTOM}
           onClick={() => pick(DETAIL_CUSTOM, false)}
         />
@@ -122,7 +122,7 @@ function ChoiceDetailStep({
         <DetailCustomInput field={field} builder={builder} autoFocus className="mb-1" />
       ) : null}
       <OptionCard
-        label="Leave this out"
+        label="Not included"
         muted
         selected={choice === DETAIL_OMIT}
         onClick={() => pick(DETAIL_OMIT, true)}
@@ -239,7 +239,7 @@ export function ExamWizard({
               {step.category.allowCustom ? (
                 <>
                   <OptionCard
-                    label="Write your own"
+                    label="Custom"
                     selected={selections[step.category.id] === CUSTOM_OPTION}
                     onClick={() => updateSelection(step.category.id, CUSTOM_OPTION)}
                   />
@@ -258,7 +258,7 @@ export function ExamWizard({
                 </>
               ) : null}
               <OptionCard
-                label="Leave this out"
+                label="Not included"
                 muted
                 selected={(selections[step.category.id] ?? NOT_INCLUDED) === NOT_INCLUDED}
                 onClick={() => choose(step.category.id, NOT_INCLUDED)}

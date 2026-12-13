@@ -24,7 +24,7 @@ export function defaultSelections(): Record<string, string> {
 export function useExamBuilder() {
   const [details, setDetails] = useState<ExamDetails>(EMPTY_DETAILS);
   // For multiple-choice detail questions: which answer is picked, and any
-  // text the user wrote for "Write your own".
+  // text the user wrote for "Custom".
   const [detailChoices, setDetailChoices] = useState<Record<string, string>>({});
   const [detailCustomTexts, setDetailCustomTexts] = useState<Record<string, string>>({});
   const [selections, setSelections] = useState(defaultSelections);
