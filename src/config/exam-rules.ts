@@ -245,6 +245,22 @@ export const RULE_SECTIONS: RuleSection[] = [
         ],
       },
       {
+        id: "finishing",
+        label: "Leaving when finished",
+        options: [
+          {
+            id: "leave-quietly",
+            label: "Leave quietly, no need to ask",
+            text: "You may leave quietly once you have finished. There is no need to consult the invigilation team. You are responsible for confirming that all relevant material is submitted.",
+          },
+          {
+            id: "ask-first",
+            label: "Ask an invigilator first",
+            text: "You may not casually leave once you have finished. Please raise your hand and ask an invigilator if you can leave. Please confirm with the invigilation team if leaving early is permitted for this exam.",
+          },
+        ],
+      },
+      {
         id: "leaving-early",
         label: "Leaving early",
         defaultOptionId: "not-first-last-30",
