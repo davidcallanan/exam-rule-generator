@@ -100,19 +100,20 @@ export const RULE_SECTIONS: RuleSection[] = [
     title: "Permitted materials",
     categories: [
       {
-        id: "notes",
-        label: "Notes and books",
-        defaultOptionId: "closed-book",
+        id: "physical-notes",
+        label: "Physical notes",
+        defaultOptionId: "not-allowed",
+        allowCustom: true,
         options: [
           {
-            id: "closed-book",
-            label: "Closed book",
-            text: "This is a closed-book exam. No notes, books or printed material are permitted.",
+            id: "not-allowed",
+            label: "Not allowed",
+            text: "No physical notes, books or printed material are permitted.",
           },
           {
-            id: "one-sheet",
-            label: "One A4 sheet of notes",
-            text: "You may bring one A4 sheet of handwritten notes (both sides). It must be handed in with your answer booklet.",
+            id: "one-a4",
+            label: "One A4 sheet",
+            text: "You may bring one A4 sheet of notes (both sides). It must be handed in with your answer booklet.",
           },
           {
             id: "open-book",
@@ -122,9 +123,32 @@ export const RULE_SECTIONS: RuleSection[] = [
         ],
       },
       {
+        id: "online-notes",
+        label: "Online notes",
+        defaultOptionId: "not-allowed",
+        allowCustom: true,
+        options: [
+          {
+            id: "not-allowed",
+            label: "Not allowed",
+            text: "Online notes and resources are not permitted.",
+          },
+          {
+            id: "moodle-only",
+            label: "Moodle course page only",
+            text: "You may access the course Moodle page only. No other websites or online resources are permitted.",
+          },
+          {
+            id: "any-no-ai",
+            label: "Any resource except AI tools",
+            text: "You may access any online resource, except AI tools. Communicating with anyone else is not permitted.",
+          },
+        ],
+      },
+      {
         id: "calculator",
         label: "Calculators",
-        defaultOptionId: "non-programmable",
+        defaultOptionId: "approved-list",
         options: [
           {
             id: "not-allowed",
@@ -132,14 +156,9 @@ export const RULE_SECTIONS: RuleSection[] = [
             text: "Calculators are not permitted.",
           },
           {
-            id: "non-programmable",
-            label: "Non-programmable only",
-            text: "Only non-programmable, non-graphing calculators are permitted. Calculator covers and cases must be removed.",
-          },
-          {
-            id: "any",
-            label: "Any calculator",
-            text: "Any calculator is permitted, provided it has no wireless or internet connectivity.",
+            id: "approved-list",
+            label: "Approved list only",
+            text: "Physical calculators on the university's final exam calculator approval list are permitted.",
           },
         ],
       },
