@@ -21,35 +21,11 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     color: "#1f2328",
   },
-  institution: {
-    fontSize: 9,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    color: MUTED,
-    marginBottom: 6,
-  },
-  titleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-  },
   title: {
     fontFamily: "Helvetica-Bold",
     fontSize: 22,
     lineHeight: 1.2,
     color: ACCENT,
-    flexShrink: 1,
-  },
-  courseCode: {
-    fontFamily: "Helvetica-Bold",
-    fontSize: 11,
-    color: ACCENT,
-    borderWidth: 1,
-    borderColor: ACCENT,
-    borderRadius: 3,
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    marginLeft: 12,
   },
   headerRule: {
     height: 3,
@@ -132,8 +108,6 @@ const INFO_FIELDS: { key: keyof ExamDetails; label: string }[] = [
   { key: "date", label: "Date" },
   { key: "startTime", label: "Start time" },
   { key: "duration", label: "Duration" },
-  { key: "location", label: "Location" },
-  { key: "examiner", label: "Examiner" },
 ];
 
 function formatDate(value: string): string {
@@ -203,15 +177,7 @@ export function ExamRulesDocument({ exam }: { exam: ResolvedExam }) {
   return (
     <Document title={details.title ? `${details.title} – Exam rules` : title} creator="Exam Rule Generator">
       <Page size="A4" style={styles.page}>
-        {details.institution ? (
-          <Text style={styles.institution}>{details.institution}</Text>
-        ) : null}
-        <View style={styles.titleRow}>
-          <Text style={styles.title}>{title}</Text>
-          {details.courseCode ? (
-            <Text style={styles.courseCode}>{details.courseCode}</Text>
-          ) : null}
-        </View>
+        <Text style={styles.title}>{title}</Text>
         <View style={styles.headerRule} />
 
         {info.length > 0 ? (
@@ -249,10 +215,7 @@ export function ExamRulesDocument({ exam }: { exam: ResolvedExam }) {
         })}
 
         <View style={styles.footer} fixed>
-          <Text>
-            {title}
-            {details.courseCode ? ` · ${details.courseCode}` : ""}
-          </Text>
+          <Text>{title}</Text>
           <Text
             render={({ pageNumber, totalPages }) =>
               `Page ${pageNumber} of ${totalPages}`

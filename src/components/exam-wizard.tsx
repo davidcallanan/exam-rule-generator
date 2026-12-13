@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  CUSTOM_OPTION,
   NOT_INCLUDED,
   RULE_SECTIONS,
   type RuleCategory,
@@ -9,7 +10,7 @@ import {
 } from "@/config/exam-rules";
 import { CustomRulesEditor } from "./custom-rules-editor";
 import { DETAIL_FIELDS, DetailInput, type DetailField } from "./exam-details-fields";
-import { linkButtonClass, primaryButtonClass, secondaryButtonClass } from "./ui";
+import { inputClass, linkButtonClass, primaryButtonClass, secondaryButtonClass } from "./ui";
 import type { ExamBuilder } from "./use-exam-builder";
 
 type Step =
@@ -65,10 +66,20 @@ function OptionCard({
         <span className={`block text-sm font-semibold ${muted ? "text-slate-600" : "text-slate-900"}`}>
           {label}
         </span>
-        <span className="mt-0.5 block text-sm text-slate-500">{text}</span>
+        {/* Skip the sentence when it only repeats the label. */}
+        {text.replace(/\.$/, "") !== label ? (
+          <span className="mt-0.5 block text-sm text-slate-500">{text}</span>
+        ) : null}
       </span>
     </button>
   );
+}
+
+/** Today's date as YYYY-MM-DD in the user's time zone, the format of <input type="date">. */
+function todayIso(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 /** Walks through the exam details, then each rule one at a time, then custom rules. */
@@ -84,9 +95,13 @@ export function ExamWizard({
   const [index, setIndex] = useState(0);
   const step = STEPS[index];
   const isLast = index === STEPS.length - 1;
-  const { details, selections, updateSelection } = builder;
+  const { details, selections, updateSelection, customOptionTexts, updateCustomOptionText } =
+    builder;
+  // On the date question, an empty answer offers today's date instead of "Skip".
+  const offerToday = step.kind === "detail" && step.field.type === "date" && !details.date;
 
   function next() {
+    if (offerToday) builder.updateDetail("date", todayIso());
     if (isLast) onFinish();
     else setIndex((i) => i + 1);
   }
@@ -138,7 +153,9 @@ export function ExamWizard({
               <label htmlFor={`detail-${step.field.key}`}>{step.field.question}</label>
             </h2>
             <p className="mb-6 mt-1 text-sm text-slate-500">
-              Optional. Leave it blank to skip.
+              {step.field.type === "date"
+                ? "Pick a date, or use today's."
+                : "Optional. Leave it blank to skip."}
             </p>
             <DetailInput
               field={step.field}
@@ -168,6 +185,28 @@ export function ExamWizard({
                   onClick={() => choose(step.category.id, option.id)}
                 />
               ))}
+              {step.category.allowCustom ? (
+                <>
+                  <OptionCard
+                    label="Write your own"
+                    text="Type the rule exactly as it should appear in the PDF."
+                    selected={selections[step.category.id] === CUSTOM_OPTION}
+                    onClick={() => updateSelection(step.category.id, CUSTOM_OPTION)}
+                  />
+                  {selections[step.category.id] === CUSTOM_OPTION ? (
+                    <textarea
+                      aria-label={`Your own rule for ${step.category.label}`}
+                      rows={2}
+                      maxLength={500}
+                      autoFocus
+                      className={`${inputClass} mb-1`}
+                      placeholder="Type your rule here"
+                      value={customOptionTexts[step.category.id] ?? ""}
+                      onChange={(e) => updateCustomOptionText(step.category.id, e.target.value)}
+                    />
+                  ) : null}
+                </>
+              ) : null}
               <OptionCard
                 label="Leave this out"
                 text="Don't include a rule about this in the PDF."
@@ -199,9 +238,11 @@ export function ExamWizard({
               ? "Finish and generate PDF"
               : step.kind === "rule"
                 ? "Keep and continue"
-                : step.kind === "detail" && !details[step.field.key]
-                  ? "Skip"
-                  : "Continue"}
+                : offerToday
+                  ? "Set to today's date"
+                  : step.kind === "detail" && !details[step.field.key]
+                    ? "Skip"
+                    : "Continue"}
           </button>
         </div>
       </form>

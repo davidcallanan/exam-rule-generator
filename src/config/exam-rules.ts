@@ -10,6 +10,8 @@
  *   the dropdown; `text` is the sentence printed in the PDF.
  * - Every category automatically gets a "Not included" choice, so you don't
  *   need to add one.
+ * - Set `allowCustom: true` to also offer a "Write your own" choice, where the
+ *   user types the rule text themselves.
  * - `defaultOptionId` is pre-selected in the form; leave it out to default to
  *   "Not included".
  * - Keep ids stable once in use: they are what the form sends to the server.
@@ -27,6 +29,8 @@ export type RuleCategory = {
   /** Short hint shown under the dropdown. */
   hint?: string;
   defaultOptionId?: string;
+  /** Offer a "Write your own" choice with a text box. */
+  allowCustom?: boolean;
   options: RuleOption[];
 };
 
@@ -41,28 +45,6 @@ export const RULE_SECTIONS: RuleSection[] = [
     id: "arrival",
     title: "Before the exam",
     categories: [
-      {
-        id: "arrival-time",
-        label: "Arrival time",
-        defaultOptionId: "15-min",
-        options: [
-          {
-            id: "10-min",
-            label: "10 minutes before",
-            text: "Arrive at the exam venue at least 10 minutes before the scheduled start time.",
-          },
-          {
-            id: "15-min",
-            label: "15 minutes before",
-            text: "Arrive at the exam venue at least 15 minutes before the scheduled start time.",
-          },
-          {
-            id: "30-min",
-            label: "30 minutes before",
-            text: "Arrive at the exam venue at least 30 minutes before the scheduled start time.",
-          },
-        ],
-      },
       {
         id: "identification",
         label: "Identification",
@@ -88,22 +70,28 @@ export const RULE_SECTIONS: RuleSection[] = [
       {
         id: "late-entry",
         label: "Late entry",
-        defaultOptionId: "30-min",
+        defaultOptionId: "after-30-min",
+        allowCustom: true,
         options: [
           {
-            id: "none",
-            label: "No late entry",
-            text: "No candidate will be admitted once the exam has started.",
+            id: "after-15-min",
+            label: "No late entry after 15 minutes",
+            text: "No late entry after 15 minutes.",
           },
           {
-            id: "30-min",
-            label: "Up to 30 minutes",
-            text: "Candidates arriving up to 30 minutes late may enter but will not be given extra time. No entry is permitted after 30 minutes.",
+            id: "after-30-min",
+            label: "No late entry after 30 minutes",
+            text: "No late entry after 30 minutes.",
           },
           {
-            id: "60-min",
-            label: "Up to 60 minutes",
-            text: "Candidates arriving up to 60 minutes late may enter but will not be given extra time. No entry is permitted after 60 minutes.",
+            id: "invigilator-discretion",
+            label: "Late entry is at the discretion of the invigilation team",
+            text: "Late entry is at the discretion of the invigilation team.",
+          },
+          {
+            id: "permitted",
+            label: "Late entry is permitted",
+            text: "Late entry is permitted.",
           },
         ],
       },
@@ -382,3 +370,6 @@ export const RULE_SECTIONS: RuleSection[] = [
 
 /** Value used in the form for a category the user has left out. */
 export const NOT_INCLUDED = "";
+
+/** Value used in the form when the user writes their own text for a category. */
+export const CUSTOM_OPTION = "__custom__";

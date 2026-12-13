@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
+import { CUSTOM_OPTION, NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
 import { EMPTY_DETAILS, type ExamDetails, type ExamPdfRequest } from "@/lib/exam";
 
 export type CustomRule = { key: number; text: string };
@@ -23,6 +23,7 @@ export function defaultSelections(): Record<string, string> {
 export function useExamBuilder() {
   const [details, setDetails] = useState<ExamDetails>(EMPTY_DETAILS);
   const [selections, setSelections] = useState(defaultSelections);
+  const [customOptionTexts, setCustomOptionTexts] = useState<Record<string, string>>({});
   const [customRules, setCustomRules] = useState<CustomRule[]>([]);
   const [nextKey, setNextKey] = useState(0);
   const [lastAddedKey, setLastAddedKey] = useState<number | null>(null);
@@ -47,6 +48,11 @@ export function useExamBuilder() {
 
   function updateSelection(categoryId: string, optionId: string) {
     setSelections((s) => ({ ...s, [categoryId]: optionId }));
+    setStale(true);
+  }
+
+  function updateCustomOptionText(categoryId: string, text: string) {
+    setCustomOptionTexts((t) => ({ ...t, [categoryId]: text }));
     setStale(true);
   }
 
@@ -83,6 +89,7 @@ export function useExamBuilder() {
     const body: ExamPdfRequest = {
       details,
       selections,
+      customOptionTexts,
       customRules: customRules.map((r) => r.text),
     };
 
@@ -109,7 +116,11 @@ export function useExamBuilder() {
   }
 
   const ruleCount =
-    Object.values(selections).filter(Boolean).length +
+    Object.entries(selections).filter(
+      ([id, value]) =>
+        value !== NOT_INCLUDED &&
+        (value !== CUSTOM_OPTION || Boolean(customOptionTexts[id]?.trim())),
+    ).length +
     customRules.filter((r) => r.text.trim()).length;
 
   return {
@@ -117,6 +128,8 @@ export function useExamBuilder() {
     updateDetail,
     selections,
     updateSelection,
+    customOptionTexts,
+    updateCustomOptionText,
     setAllRules,
     customRules,
     lastAddedKey,

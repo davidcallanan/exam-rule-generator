@@ -1,6 +1,6 @@
 "use client";
 
-import { NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
+import { CUSTOM_OPTION, NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
 import { CustomRulesEditor } from "./custom-rules-editor";
 import { ExamDetailsFields } from "./exam-details-fields";
 import { Card, Field, inputClass, linkButtonClass, primaryButtonClass } from "./ui";
@@ -14,7 +14,16 @@ export function ExamRuleForm({
   builder: ExamBuilder;
   onOpenWizard: () => void;
 }) {
-  const { selections, updateSelection, setAllRules, ruleCount, generate, pdf } = builder;
+  const {
+    selections,
+    updateSelection,
+    customOptionTexts,
+    updateCustomOptionText,
+    setAllRules,
+    ruleCount,
+    generate,
+    pdf,
+  } = builder;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -58,27 +67,48 @@ export function ExamRuleForm({
                 </legend>
                 <div className="flex flex-col gap-4">
                   {section.categories.map((category) => {
-                    const chosen = category.options.find((o) => o.id === selections[category.id]);
+                    const value = selections[category.id] ?? NOT_INCLUDED;
+                    const chosen = category.options.find((o) => o.id === value);
+                    const isCustom = value === CUSTOM_OPTION;
                     return (
                       <Field key={category.id} label={category.label}>
                         {(id) => (
                           <>
                             <select
                               id={id}
-                              className={`${inputClass} ${chosen ? "" : "text-slate-400"}`}
-                              value={selections[category.id] ?? NOT_INCLUDED}
+                              className={`${inputClass} ${value === NOT_INCLUDED ? "text-slate-400" : ""}`}
+                              value={value}
                               onChange={(e) => updateSelection(category.id, e.target.value)}
                             >
-                              <option value={NOT_INCLUDED}>Not included</option>
                               {category.options.map((option) => (
                                 <option key={option.id} value={option.id} className="text-slate-900">
                                   {option.label}
                                 </option>
                               ))}
+                              {category.allowCustom ? (
+                                <option value={CUSTOM_OPTION} className="text-slate-900">
+                                  Write your own…
+                                </option>
+                              ) : null}
+                              <option value={NOT_INCLUDED} className="text-slate-900">
+                                Not included
+                              </option>
                             </select>
-                            <p className="mt-1 text-xs leading-snug text-slate-500">
-                              {chosen ? chosen.text : category.hint ?? "Left out of the PDF."}
-                            </p>
+                            {isCustom ? (
+                              <textarea
+                                aria-label={`Your own rule for ${category.label}`}
+                                rows={2}
+                                maxLength={500}
+                                className={`${inputClass} mt-2`}
+                                placeholder="Type your rule here"
+                                value={customOptionTexts[category.id] ?? ""}
+                                onChange={(e) => updateCustomOptionText(category.id, e.target.value)}
+                              />
+                            ) : (
+                              <p className="mt-1 text-xs leading-snug text-slate-500">
+                                {chosen ? chosen.text : category.hint ?? "Left out of the PDF."}
+                              </p>
+                            )}
                           </>
                         )}
                       </Field>

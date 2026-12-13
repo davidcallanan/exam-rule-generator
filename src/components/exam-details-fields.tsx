@@ -14,14 +14,10 @@ export type DetailField = {
 };
 
 export const DETAIL_FIELDS: DetailField[] = [
-  { key: "title", label: "Exam title", question: "What is the exam called?", placeholder: "e.g. Data Structures – Final Exam" },
-  { key: "courseCode", label: "Course code", question: "What is the course code?", placeholder: "e.g. CS2010" },
-  { key: "institution", label: "Institution", question: "Which institution or department?", placeholder: "e.g. School of Computer Science" },
+  { key: "title", label: "Exam title", question: "What is the exam called?", placeholder: "e.g. CS210 - Final MCQ" },
   { key: "date", label: "Date", question: "What date is the exam?", type: "date" },
   { key: "startTime", label: "Start time", question: "What time does it start?", type: "time" },
   { key: "duration", label: "Duration", question: "How long is the exam?", placeholder: "e.g. 2 hours" },
-  { key: "location", label: "Location", question: "Where is it being held?", placeholder: "e.g. Main Hall" },
-  { key: "examiner", label: "Examiner", question: "Who is the examiner?", placeholder: "e.g. Dr. Jane Smith" },
   {
     key: "description",
     label: "Description or instructions",

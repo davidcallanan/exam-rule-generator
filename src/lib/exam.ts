@@ -1,16 +1,12 @@
-import { RULE_SECTIONS } from "@/config/exam-rules";
+import { CUSTOM_OPTION, RULE_SECTIONS } from "@/config/exam-rules";
 
 /** Free-text details about the exam, entered by the user. */
 export type ExamDetails = {
   title: string;
   description: string;
-  courseCode: string;
-  institution: string;
   date: string;
   startTime: string;
   duration: string;
-  location: string;
-  examiner: string;
 };
 
 /** What the form sends to the PDF endpoint. */
@@ -18,6 +14,8 @@ export type ExamPdfRequest = {
   details: ExamDetails;
   /** categoryId -> optionId. Missing or empty means "not included". */
   selections: Record<string, string>;
+  /** categoryId -> the user's own text, for categories set to CUSTOM_OPTION. */
+  customOptionTexts?: Record<string, string>;
   customRules: string[];
 };
 
@@ -31,13 +29,9 @@ export type ResolvedExam = {
 export const EMPTY_DETAILS: ExamDetails = {
   title: "",
   description: "",
-  courseCode: "",
-  institution: "",
   date: "",
   startTime: "",
   duration: "",
-  location: "",
-  examiner: "",
 };
 
 const MAX_FIELD = 200;
@@ -68,7 +62,7 @@ export function resolveExamRequest(body: unknown): ResolvedExam {
   if (typeof body !== "object" || body === null) {
     throw new ValidationError("Request body must be a JSON object.");
   }
-  const { details, selections, customRules } = body as Partial<
+  const { details, selections, customOptionTexts, customRules } = body as Partial<
     Record<keyof ExamPdfRequest, unknown>
   >;
 
@@ -85,6 +79,7 @@ export function resolveExamRequest(body: unknown): ResolvedExam {
   ) as ExamDetails;
 
   const rawSelections = (selections ?? {}) as Record<string, unknown>;
+  const rawCustomTexts = (customOptionTexts ?? {}) as Record<string, unknown>;
   const knownCategories = new Set(
     RULE_SECTIONS.flatMap((s) => s.categories.map((c) => c.id)),
   );
@@ -100,6 +95,15 @@ export function resolveExamRequest(body: unknown): ResolvedExam {
       const optionId = rawSelections[category.id];
       if (optionId === undefined || optionId === null || optionId === "") {
         return [];
+      }
+      if (optionId === CUSTOM_OPTION && category.allowCustom) {
+        const text = asString(
+          rawCustomTexts[category.id],
+          category.label,
+          MAX_CUSTOM_RULE,
+        );
+        // An empty "write your own" box leaves the rule out.
+        return text ? [text] : [];
       }
       const option = category.options.find((o) => o.id === optionId);
       if (!option) {
