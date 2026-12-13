@@ -8,12 +8,12 @@
  * - A category is one dropdown in the form (e.g. "Calculators").
  * - An option is one choice in that dropdown. `label` is what the user sees in
  *   the dropdown; `text` is the sentence printed in the PDF.
- * - Every category automatically gets a "Not included" choice, so you don't
+ * - Every category automatically gets a "Leave this out" choice, so you don't
  *   need to add one.
- * - Set `allowCustom: true` to also offer a "Custom" choice, where the
+ * - Set `allowCustom: true` to also offer a "Write your own" choice, where the
  *   user types the rule text themselves.
  * - `defaultOptionId` is pre-selected in the form; leave it out to default to
- *   "Not included".
+ *   "Leave this out".
  * - Keep ids stable once in use: they are what the form sends to the server.
  */
 
@@ -27,7 +27,7 @@ export type RuleCategory = {
   id: string;
   label: string;
   defaultOptionId?: string;
-  /** Offer a "Custom" choice with a text box. */
+  /** Offer a "Write your own" choice with a text box. */
   allowCustom?: boolean;
   options: RuleOption[];
 };

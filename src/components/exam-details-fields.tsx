@@ -54,7 +54,7 @@ export function DetailInput({
   );
 }
 
-/** Text box for the "Custom" answer on a multiple-choice detail. */
+/** Text box for the "Write your own" answer on a multiple-choice detail. */
 export function DetailCustomInput({
   field,
   builder,
@@ -99,7 +99,7 @@ function ChoiceDetail({
         onChange={(e) => builder.setDetailChoice(field.key, e.target.value)}
       >
         <option value={DETAIL_INPUT} className="text-slate-900">
-          {field.inputLabel ?? "Specific value"}
+          {field.inputLabel ?? "Enter a value"}
         </option>
         {field.choices?.map((text, i) => (
           <option key={text} value={presetChoice(i)} className="text-slate-900">
@@ -108,11 +108,11 @@ function ChoiceDetail({
         ))}
         {field.allowCustom ? (
           <option value={DETAIL_CUSTOM} className="text-slate-900">
-            Custom…
+            Write your own…
           </option>
         ) : null}
         <option value={DETAIL_OMIT} className="text-slate-900">
-          Not included
+          Leave this out
         </option>
       </select>
       {choice === DETAIL_INPUT ? (

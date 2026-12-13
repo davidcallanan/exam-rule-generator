@@ -26,7 +26,7 @@ All rule options are in [`src/config/exam-rules.ts`](src/config/exam-rules.ts). 
 - **Category**: one question in the step-by-step view and one dropdown in the list view, such as "Calculators".
 - **Option**: one choice. `label` is the short name the user picks, and `text` is the sentence printed in the PDF.
 
-Every category gets a "Not included" choice automatically. Add `allowCustom: true` to a category to also offer "Custom", where the user types the rule text themselves (see "Late entry"). Set `defaultOptionId` to choose which option is pre-selected. Keep ids stable once they are in use, because the form sends ids to the server, not text.
+Every category gets a "Leave this out" choice automatically. Add `allowCustom: true` to a category to also offer "Write your own", where the user types the rule text themselves (see "Late entry"). Set `defaultOptionId` to choose which option is pre-selected. Keep ids stable once they are in use, because the form sends ids to the server, not text.
 
 For example, to add a "Dictionaries" question under "Permitted materials":
 
