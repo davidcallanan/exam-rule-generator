@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DETAIL_FIELDS, DETAIL_OMIT, resolveDetailChoice } from "@/config/exam-details";
+import {
+  DETAIL_FIELDS,
+  DETAIL_INPUT,
+  DETAIL_OMIT,
+  resolveDetailChoice,
+} from "@/config/exam-details";
 import { NOT_INCLUDED, RULE_SECTIONS } from "@/config/exam-rules";
 import { EMPTY_DETAILS, type ExamDetails, type ExamPdfRequest } from "@/lib/exam";
 
@@ -25,7 +30,10 @@ export function useExamBuilder() {
   const [details, setDetails] = useState<ExamDetails>(EMPTY_DETAILS);
   // For multiple-choice detail questions: which answer is picked, and any
   // text the user wrote for "Write your own".
-  const [detailChoices, setDetailChoices] = useState<Record<string, string>>({});
+  // Multiple-choice details start on the "type a value" answer.
+  const [detailChoices, setDetailChoices] = useState<Record<string, string>>(() =>
+    Object.fromEntries(DETAIL_FIELDS.filter((f) => f.choices).map((f) => [f.key, DETAIL_INPUT])),
+  );
   const [detailCustomTexts, setDetailCustomTexts] = useState<Record<string, string>>({});
   const [selections, setSelections] = useState(defaultSelections);
   const [customOptionTexts, setCustomOptionTexts] = useState<Record<string, string>>({});

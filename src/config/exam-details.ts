@@ -8,7 +8,7 @@ import type { ExamDetails } from "@/lib/exam";
  * - Add `choices` to make a question multiple choice. The user can then
  *   enter a value (`inputLabel`), pick one of the choices, write their own
  *   text (if `allowCustom`), or leave it out. The PDF prints whichever they
- *   picked.
+ *   picked. Entering a value is selected by default.
  */
 export type DetailField = {
   key: keyof ExamDetails;
@@ -34,10 +34,9 @@ export const DETAIL_FIELDS: DetailField[] = [
     key: "startTime",
     label: "Start time",
     question: "What time does it start?",
-    type: "time",
+    placeholder: "e.g. 09:30 or 14:00",
     inputLabel: "Enter a time",
     choices: ["Consult the invigilation team", "Check Moodle"],
-    allowCustom: true,
   },
   {
     key: "duration",
