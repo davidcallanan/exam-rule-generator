@@ -340,23 +340,6 @@ export const RULE_SECTIONS: RuleSection[] = [
           },
         ],
       },
-      {
-        id: "end-of-exam",
-        label: "End of exam",
-        defaultOptionId: "stop-writing",
-        options: [
-          {
-            id: "stop-writing",
-            label: "Stop writing immediately",
-            text: "When told to stop, put down your pen immediately and remain seated until all scripts are collected.",
-          },
-          {
-            id: "stop-and-hand-in",
-            label: "Hand in all materials",
-            text: "When told to stop, put down your pen and hand in your answer booklet, question paper and any rough work.",
-          },
-        ],
-      },
     ],
   },
 ];
