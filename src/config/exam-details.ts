@@ -43,6 +43,8 @@ export const DETAIL_FIELDS: DetailField[] = [
     label: "Duration",
     question: "How long is the exam?",
     placeholder: "e.g. 2 hours",
+    inputLabel: "Enter a duration",
+    choices: ["Consult the invigilation team", "Check Moodle"],
   },
   {
     key: "description",
