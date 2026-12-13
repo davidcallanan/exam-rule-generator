@@ -89,27 +89,15 @@ function OptionCard({
 }
 
 /** A multiple-choice detail question, such as the start time. */
-function ChoiceDetailStep({
-  field,
-  builder,
-  onPicked,
-}: {
-  field: DetailField;
-  builder: ExamBuilder;
-  onPicked: () => void;
-}) {
+function ChoiceDetailStep({ field, builder }: { field: DetailField; builder: ExamBuilder }) {
   const choice = builder.detailChoices[field.key] ?? DETAIL_OMIT;
-  // Choices that need typing stay on this step; the rest move straight on.
-  function pick(value: string, moveOn: boolean) {
-    builder.setDetailChoice(field.key, value);
-    if (moveOn) onPicked();
-  }
+  const pick = (value: string) => builder.setDetailChoice(field.key, value);
   return (
     <div role="radiogroup" aria-label={field.question} className="flex flex-col gap-2">
       <OptionCard
         label={field.inputLabel ?? "Enter a value"}
         selected={choice === DETAIL_INPUT}
-        onClick={() => pick(DETAIL_INPUT, false)}
+        onClick={() => pick(DETAIL_INPUT)}
       />
       {choice === DETAIL_INPUT ? (
         <div className="mb-1">
@@ -122,14 +110,14 @@ function ChoiceDetailStep({
           label={text}
           pdf
           selected={choice === presetChoice(i)}
-          onClick={() => pick(presetChoice(i), true)}
+          onClick={() => pick(presetChoice(i))}
         />
       ))}
       {field.allowCustom ? (
         <OptionCard
           label="Write your own text"
           selected={choice === DETAIL_CUSTOM}
-          onClick={() => pick(DETAIL_CUSTOM, false)}
+          onClick={() => pick(DETAIL_CUSTOM)}
         />
       ) : null}
       {choice === DETAIL_CUSTOM ? (
@@ -139,7 +127,7 @@ function ChoiceDetailStep({
         label="Leave this out"
         muted
         selected={choice === DETAIL_OMIT}
-        onClick={() => pick(DETAIL_OMIT, true)}
+        onClick={() => pick(DETAIL_OMIT)}
       />
     </div>
   );
@@ -178,11 +166,6 @@ export function ExamWizard({
 
   function back() {
     setIndex((i) => Math.max(0, i - 1));
-  }
-
-  function choose(categoryId: string, optionId: string) {
-    updateSelection(categoryId, optionId);
-    next();
   }
 
   const progress = Math.round(((index + 1) / STEPS.length) * 100);
@@ -226,7 +209,7 @@ export function ExamWizard({
               )}
             </h2>
             {step.field.choices ? (
-              <ChoiceDetailStep field={step.field} builder={builder} onPicked={next} />
+              <ChoiceDetailStep field={step.field} builder={builder} />
             ) : (
               <DetailInput
                 field={step.field}
@@ -248,7 +231,7 @@ export function ExamWizard({
                   label={option.text}
                   pdf
                   selected={selections[step.category.id] === option.id}
-                  onClick={() => choose(step.category.id, option.id)}
+                  onClick={() => updateSelection(step.category.id, option.id)}
                 />
               ))}
               {step.category.allowCustom ? (
@@ -276,7 +259,7 @@ export function ExamWizard({
                 label="Leave this out"
                 muted
                 selected={(selections[step.category.id] ?? NOT_INCLUDED) === NOT_INCLUDED}
-                onClick={() => choose(step.category.id, NOT_INCLUDED)}
+                onClick={() => updateSelection(step.category.id, NOT_INCLUDED)}
               />
             </div>
           </>
